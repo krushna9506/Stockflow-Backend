@@ -16,6 +16,12 @@ const transporter = nodemailer.createTransport({
 });
 
 async function sendEmail(to, subject, text) {
+  console.log(`\n================= EMAIL DISPATCH =================`);
+  console.log(`To: ${to}`);
+  console.log(`Subject: ${subject}`);
+  console.log(`Body:\n${text}`);
+  console.log(`==================================================\n`);
+  
   try {
     const info = await transporter.sendMail({
       from: `"StockFlow" <${process.env.GMAIL_USER}>`,
@@ -60,7 +66,7 @@ router.post('/register', async (req, res) => {
     pendingData: { name, email, password }
   });
 
-  await sendEmail(email, 'Verify your StockFlow Account', `Your registration OTP code is: ${otp}\nThis code expires in 10 minutes.`);
+  sendEmail(email, 'Verify your StockFlow Account', `Your registration OTP code is: ${otp}\nThis code expires in 10 minutes.`);
   res.json({ detail: 'OTP sent to email', status: 'pending_verification' });
 });
 
@@ -147,7 +153,7 @@ router.post('/forgot-password', async (req, res) => {
   await Otp.deleteMany({ email, type: 'reset' });
   await Otp.create({ email, otp, type: 'reset', expiresAt });
 
-  await sendEmail(email, 'StockFlow Password Reset', `Your password reset OTP code is: ${otp}\nThis code expires in 10 minutes.`);
+  sendEmail(email, 'StockFlow Password Reset', `Your password reset OTP code is: ${otp}\nThis code expires in 10 minutes.`);
   res.json({ detail: 'If that email exists, an OTP was sent.' });
 });
 
