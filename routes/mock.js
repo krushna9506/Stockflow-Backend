@@ -453,7 +453,19 @@ router.post('/sync', authenticateToken, async (req, res) => {
 
 // App update check
 router.get('/update/check', (req, res) => {
-  res.json({ latest_version: "1.0.0", force_update: false });
+  const currentVersion = req.query.current_version || '1.0.0';
+  const latestVersion = '1.2.0';
+  
+  const isUpdateAvailable = currentVersion !== latestVersion;
+
+  res.json({
+    latest_version: latestVersion,
+    update_available: isUpdateAvailable,
+    download_url: "https://github.com/krushna9506/stockflow/raw/main/releases/StockFlow_v1.2.0.apk",
+    release_notes: "v1.2.0 Major Update:\n• Fixed Analytics Web grid & layout responsiveness\n• Instant real-time cloud data sync\n• Fixed Gmail OTP email dispatch\n• MongoDB user data persistence & session calibration fix",
+    mandatory: false,
+    force_update: false
+  });
 });
 
 module.exports = router;
