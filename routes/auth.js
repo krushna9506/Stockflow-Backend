@@ -8,10 +8,12 @@ const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'super-secret-stockflow-key';
 
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true,
   auth: {
     user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD
+    pass: process.env.GMAIL_APP_PASSWORD ? process.env.GMAIL_APP_PASSWORD.replace(/\s+/g, '') : ''
   }
 });
 
@@ -66,7 +68,10 @@ router.post('/register', async (req, res) => {
     pendingData: { name, email, password }
   });
 
-  sendEmail(email, 'Verify your StockFlow Account', `Your registration OTP code is: ${otp}\nThis code expires in 10 minutes.`);
+  const sent = await sendEmail(email, 'Verify your StockFlow Account', `Your registration OTP code is: ${otp}\nThis code expires in 10 minutes.`);
+  if (!sent) {
+    console.warn(`[AUTH] Warning: sendEmail returned false for ${email}`);
+  }
   res.json({ detail: 'OTP sent to email', status: 'pending_verification' });
 });
 
@@ -153,7 +158,7 @@ router.post('/forgot-password', async (req, res) => {
   await Otp.deleteMany({ email, type: 'reset' });
   await Otp.create({ email, otp, type: 'reset', expiresAt });
 
-  sendEmail(email, 'StockFlow Password Reset', `Your password reset OTP code is: ${otp}\nThis code expires in 10 minutes.`);
+  await sendEmail(email, 'StockFlow Password Reset', `Your password reset OTP code is: ${otp}\nThis code expires in 10 minutes.`);
   res.json({ detail: 'If that email exists, an OTP was sent.' });
 });
 
